@@ -1,69 +1,138 @@
-import Image from "next/image";
+  "use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+  import Link from "next/link";
+  import { products } from "./products";
+  import { useCart } from "./CartContext";
+
+  const featuredProducts = [
+    { id: 16, label: "BESTSELLER" },
+    { id: 8, label: "CUSTOMER FAVORITE" },
+    { id: 12, label: "EDITOR'S PICK" },
+    { id: 18, label: "JUST IN" },
+  ]
+    .map(({ id, label }) => {
+      const product = products.find((item) => item.id === id);
+      return product ? { ...product, label } : null;
+    })
+    .filter(Boolean);
+
+  export default function Home() {
+    const { addToCart } = useCart();
+
+    return (
+      <main className="editorial-home">
+        <section className="editorial-hero">
+          <div className="editorial-image">
+            <img
+              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&auto=format&fit=crop&q=88"
+              alt="CLOTHIQUE new collection"
+              fetchPriority="high"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <span className="image-label">THE NEW EDIT / 2026</span>
+          </div>
+
+          <div className="editorial-copy">
+            <p className="eyebrow">NEW COLLECTION</p>
+            <h1>
+              Wear your
+              <br />
+              identity.
+            </h1>
+            <p className="hero-description">
+              Timeless everyday pieces, thoughtfully made for the way you move,
+              live, and express yourself.
+            </p>
+            <Link href="/shop" className="btn-primary">
+              Shop the collection
+            </Link>
+          </div>
+        </section>
+
+        <section className="editorial-statement">
+          <p className="eyebrow">CLOTHIQUE — FINAL PROJECT</p>
+          <h2>
+            Style is a way to say
+            <br />
+            who you are.
+          </h2>
+        </section>
+
+        <section className="featured-section">
+          <div className="featured-heading">
+            <div>
+              <p className="eyebrow">THE PIECES YOU LOVE</p>
+              <h2>Best sellers &amp; good finds</h2>
+            </div>
+            <Link href="/shop" className="view-all">
+              View all products 
+            </Link>
+          </div>
+
+          <div className="editorial-products">
+            {featuredProducts.map((product) => (
+              <article className="editorial-product" key={product.id}>
+                <Link
+                  href="/shop"
+                  className="editorial-product-image"
+                  aria-label={`View ${product.name} in the shop`}
+                >
+                  <img src={product.image} alt={product.name} loading="lazy" />
+                  <span className="featured-badge">{product.label}</span>
+                </Link>
+                <p>{product.category}</p>
+                <div className="featured-product-row">
+                  <h3>{product.name}</h3>
+                  <strong>₱{product.price.toLocaleString("en-PH")}</strong>
+                </div>
+                <button
+                  type="button"
+                  className="add-to-cart-button"
+                  onClick={() => addToCart(product)}
+                >
+                  Add to cart
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="brand-story">
+          <div className="brand-story-image">
+            <img
+              src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1200&auto=format&fit=crop&q=88"
+              alt="CLOTHIQUE everyday fashion"
+              loading="lazy"
+            />
+          </div>
+          <div className="brand-story-copy">
+            <p className="eyebrow">OUR PHILOSOPHY</p>
+            <h2>
+              Made for your
+              <br />
+              everyday identity.
+            </h2>
+            <p>
+              Simple shapes, thoughtful details, and comfortable fabrics come
+              together in pieces designed to become part of your everyday story.
+            </p>
+            <Link href="/about" className="btn-secondary">
+              Discover our story
+            </Link>
+          </div>
+        </section>
+
+        <footer className="home-footer">
+          <div>
+            <h2>CLOTHIQUE</h2>
+            <p>BSIT 2F.</p>
+          </div>
+          <nav aria-label="Footer navigation">
+            <Link href="/shop">Shop</Link>
+            <Link href="/about">About</Link>
+            <Link href="/cart">Cart</Link>
+          </nav>
+          <p>CLOTHIQUE.Group 2.</p>
+        </footer>
       </main>
-    </div>
-  );
-}
+    );
+  }
